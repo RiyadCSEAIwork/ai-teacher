@@ -45,8 +45,13 @@
   /* কিছু শব্দ -> একটি "সারি" (লেখা, ডান-বাম সীমা, উচ্চতা, মান) */
   function mkRow(ws, src) {
     var x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0, sc = 0, cw = 0, cl = 0, parts = [];
+    var bnN = 0, laN = 0;
+    (ws || []).forEach(function (w) { var t = String(w.text || ''); bnN += (t.match(/[ঀ-৿]/g) || []).length; laN += (t.match(/[A-Za-z]/g) || []).length; });
+    var bnRow = bnN > laN;
     (ws || []).forEach(function (w) {
       var t = String(w.text || '').replace(/\s+/g, ' ').trim(); if (!t) return;
+      /* বাংলা-প্রধান সারিতে ছোট ও অনিশ্চিত ইংরেজি টুকরো (sel, THE) ময়লা ধরে বাদ */
+      if (bnRow && /^[A-Za-z]{1,4}$/.test(t) && (w.confidence || 0) < 60) return;
       var b = w.bbox || { x0: 0, x1: 0, y0: 0, y1: 0 }, L = Math.min(t.length, 8), c = w.confidence || 0;
       if (b.x0 < x0) x0 = b.x0; if (b.x1 > x1) x1 = b.x1; if (b.y0 < y0) y0 = b.y0; if (b.y1 > y1) y1 = b.y1;
       sc += c / 100 * L; cw += c * L; cl += L; parts.push(t);
@@ -216,6 +221,7 @@
       pick: 'ছবি থেকে লেখা',
       clean: 'অস্পষ্ট লাইন/হাতের দাগ বাদ দিন', cancel: '✕ বাতিল',
       hint: 'ছবির লেখা আপনার ফোন/কম্পিউটারেই পড়া হয়। বাংলা, ইংরেজি ও সংখ্যা একসাথে পড়া হয়; জটিল সূত্র/গাণিতিক চিহ্ন ভুল আসতে পারে, নিচের বক্সে ঠিক করে নিন।',
+      free: '', chars: ' অক্ষর',
       making: 'ছবি তৈরি হচ্ছে…', loading: 'টুল ও ভাষার ডেটা নামছে (শুধু প্রথমবার)… ', reading: 'লেখা পড়া হচ্ছে… ',
       tessFail: 'লেখা-পড়ার টুল লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
       badImg: 'ছবিটি খোলা যায়নি। JPG বা PNG ছবি দিন।', notImg: 'শুধু ছবি দিন।', big: 'ছবি অনেক বড় (২৫ MB-এর বেশি)।',
@@ -228,8 +234,8 @@
     en: {
       pick: 'Text from image',
       clean: 'Skip unclear lines / handwriting marks', cancel: '✕ Cancel',
-      hint: 'The image is read on your own device — no tokens are used. Bangla, English and numbers are read together; complex formulas/maths symbols may come out wrong, so fix them in the box below.',
-      free: 'Reading text from an image uses no tokens', chars: ' characters',
+      hint: 'The image is read on your own device. Bangla, English and numbers are read together; complex formulas/maths symbols may come out wrong, so fix them in the box below.',
+      free: '', chars: ' characters',
       making: 'Preparing image…', loading: 'Downloading the tool and language data (first time only)… ', reading: 'Reading text… ',
       tessFail: 'Could not load the text reader. Check your internet and try again.',
       badImg: 'Could not open the image. Please use a JPG or PNG.', notImg: 'Please choose an image.', big: 'Image is too large (over 25 MB).',
@@ -355,7 +361,7 @@
   }
   function count() {
     var ta = $('smartNotesContent'), el = $('soCount'); if (!ta || !el) return;
-    el.textContent = bn(ta.value.length) + T().chars;
+    el.textContent = bn(ta.value.length) + (T().chars || '');
   }
   function insertText(t) {
     var ta = $('smartNotesContent'); if (!ta) return;
