@@ -9,7 +9,8 @@
    "নতুন চ্যাট"/logo in the old header removes it -> overlay comes back.
 
    v8: clear selected-subject state (✓ + colour), selected subject chip beside the class select,
-       5 recent questions instead of 3.                                                    */
+       5 recent questions instead of 3.
+   v9: header button "শব্দকোষ" (opens window.AITGlossary from glossary.js).              */
 (function () {
   'use strict';
 
@@ -32,7 +33,7 @@
 
   var T = {
     bn: {
-      tagline: 'Academic Excellence & Admission Guidance', newQ: 'নতুন প্রশ্ন', oldQ: 'পুরানো প্রশ্ন', notes: 'Smart Notes',
+      tagline: 'Academic Excellence & Admission Guidance', newQ: 'নতুন প্রশ্ন', oldQ: 'পুরানো প্রশ্ন', notes: 'Smart Notes', gloss: 'শব্দকোষ',
       mcq: 'MCQ প্র্যাকটিস', adm: 'অ্যাডমিশন গাইড', login: 'লগইন', logout: 'লগআউট',
       welcome: 'Welcome to AI Teacher', h1a: 'পড়াশোনা হোক', h1b: 'আরও সহজ ও স্মার্ট',
       sub: 'যেকোনো প্রশ্ন করুন, AI দেবে সহজ ও নির্ভুল উত্তর!', ph: 'আপনার প্রশ্ন লিখুন বা ছবি যুক্ত করুন...',
@@ -51,7 +52,7 @@
       listening: 'শুনছি… বলুন', ago: ' আগে', min: ' মিনিট', hr: ' ঘণ্টা', day: ' দিন', now: 'এইমাত্র'
     },
     en: {
-      tagline: 'Academic Excellence & Admission Guidance', newQ: 'New question', oldQ: 'Past questions', notes: 'Smart Notes',
+      tagline: 'Academic Excellence & Admission Guidance', newQ: 'New question', oldQ: 'Past questions', notes: 'Smart Notes', gloss: 'Glossary',
       mcq: 'MCQ Practice', adm: 'Admission Guide', login: 'Login', logout: 'Logout',
       welcome: 'Welcome to AI Teacher', h1a: 'Make studying', h1b: 'easier & smarter',
       sub: 'Ask any question — AI gives simple, accurate answers!', ph: 'Type your question or attach a photo...',
@@ -208,6 +209,7 @@
         '<button class="hv2-primary" data-a="new">＋ ' + t('newQ') + '</button>' +
         '<button data-a="old">' + t('oldQ') + '</button>' +
         '<button data-a="notes">' + t('notes') + '</button>' +
+        '<button data-a="gloss">' + t('gloss') + '</button>' +
         '<button data-a="mcq">' + t('mcq') + ' <span class="hv2-badge">New</span></button>' +
         '<button data-a="adm">' + t('adm') + '</button>' +
       '</nav><div class="hv2-tools">' +
@@ -387,6 +389,7 @@
       case 'home': case 'new': case 'ask': case 'concept': root.scrollTo({ top: 0, behavior: 'smooth' }); inp().focus(); break;
       case 'old': openHistoryDrawer(); break;
       case 'notes': $('btnSmartNotes').click(); break;
+      case 'gloss': if (window.AITGlossary) window.AITGlossary.open(); break;
       case 'mcq': $('btnMcqPractice').click(); break;
       case 'adm': setClass('7'); root.scrollTo({ top: 0, behavior: 'smooth' }); inp().focus(); break;   // 7 = ভর্তি পরীক্ষা
       case 'allsub': toast(t('soon')); break;
