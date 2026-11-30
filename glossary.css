@@ -1,5 +1,5 @@
 /* ============================================================
-   AI Teacher — বিজ্ঞানের শব্দকোষ [v2] (শুধু gl- ক্লাস; পুরনো স্টাইল বদলায় না)
+   AI Teacher — বিজ্ঞানের শব্দকোষ [v4] (শুধু gl- ক্লাস; পুরনো স্টাইল বদলায় না)
    ============================================================ */
 body.gl-lock { overflow: hidden; }
 
@@ -50,6 +50,7 @@ body.gl-lock { overflow: hidden; }
 .gl-chips button.on { background: #2563eb; border-color: #2563eb; color: #fff; }
 .gl-chips button.on b { background: rgba(255, 255, 255, .22); color: #fff; }
 
+.gl-meta:empty { display: none; }
 .gl-meta { padding: 10px 24px 4px; font-size: 12.5px; color: #6b7a99; font-weight: 600; }
 
 /* ---- ছোট কার্ড: কম জায়গায় বেশি শব্দ ---- */
@@ -73,6 +74,10 @@ body.gl-lock { overflow: hidden; }
 .gl-def { margin: 3px 0 0; font-size: 14px; line-height: 1.5; color: #334155; }
 .gl-x { display: inline-block; font-size: 12px; color: #475569; background: #f1f5fb; border: 1px solid #e1e8f4; border-radius: 7px; padding: 0 7px; font-family: 'Inter', system-ui, sans-serif; vertical-align: 1px; }
 .gl-item mark { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ---- আরও দেখান ---- */
+.gl-more { width: 100%; margin: 2px 0 4px; padding: 10px; border: 1.5px solid #d6deee; border-radius: 12px; background: #f8faff; color: #1e3a8a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.gl-more:hover { background: #eaf1ff; border-color: #9db6ee; }
 
 /* ---- তালিকার শেষে একবার: AI-কে জিজ্ঞাসা ---- */
 .gl-ai { margin-top: 6px; padding: 14px; border: 1.5px dashed #b9c9ee; border-radius: 14px; background: linear-gradient(180deg, #f6f9ff, #fff); text-align: center; }
