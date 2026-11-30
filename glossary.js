@@ -1,5 +1,5 @@
 /* ============================================================
-   AI Teacher — বিজ্ঞানের শব্দকোষ (পদার্থ · রসায়ন · জীববিজ্ঞান)  [v3]
+   AI Teacher — বিজ্ঞানের শব্দকোষ (পদার্থ · রসায়ন · জীববিজ্ঞান)  [v5]
    - প্রথমে ফ্রি: glossary-data.js-এর শব্দ থেকে বাংলা/ইংরেজি সার্চ (কোনো টোকেন লাগে না)
    - তালিকার একদম শেষে একটি "AI-কে জিজ্ঞাসা করুন" বাটন: চাপলে /api/glossary-তে খুব ছোট প্রশ্ন যায়
      (অল্প টোকেন), ছোট উত্তর কার্ড আসে; একই শব্দ আবার খুঁজলে সংরক্ষিত উত্তর দেখায় (টোকেন লাগে না)
@@ -20,6 +20,7 @@
     bn: {
       btn: 'শব্দকোষ', title: 'বিজ্ঞানের শব্দকোষ', sub: 'পদার্থ, রসায়ন ও জীববিজ্ঞানের পরিভাষা — বাংলা বা ইংরেজিতে খুঁজুন।',
       ph: 'শব্দ লিখুন, যেমন: ত্বরণ বা enthalpy', all: 'সব', found: function (n) { return n + 'টি শব্দ'; },
+      more: function () { return '⬇ আরও দেখান'; },
       none: 'শব্দকোষে এই শব্দ পাওয়া যায়নি।', copy: 'কপি', copied: '✓',
       close: 'বন্ধ করুন', clear: 'মুছুন',
       aiHint: 'আরও জানতে বা শব্দকোষে না পেলে', aiBtn: function (q) { return '🤖 “' + q + '” নিয়ে AI-কে জিজ্ঞাসা করুন'; },
@@ -32,6 +33,7 @@
     en: {
       btn: 'Glossary', title: 'Science Glossary', sub: 'Physics, Chemistry and Biology terms — search in Bangla or English.',
       ph: 'Type a word, e.g. ত্বরণ or enthalpy', all: 'All', found: function (n) { return n + ' terms'; },
+      more: function () { return '⬇ Show more'; },
       none: 'This word is not in the glossary.', copy: 'Copy', copied: '✓',
       close: 'Close', clear: 'Clear',
       aiHint: 'Want more, or not found here?', aiBtn: function (q) { return '🤖 Ask AI about “' + q + '”'; },
@@ -161,11 +163,15 @@
   }
 
   /* ---------- রেন্ডার ---------- */
-  function render() {
+  var PAGE = 15, limit = PAGE, lastKey = '';
+  function render(more) {
     var t = T(), res = search(), box = $('glList'), q = state.q.trim();
-    $('glCount').textContent = t.found(bnNum(res.list.length));
+    var key = state.subj + '|' + norm(q);
+    if (!more && key !== lastKey) limit = PAGE;
+    lastKey = key;
+    $('glCount').textContent = '';   // শব্দসংখ্যা শিক্ষার্থীকে দেখানো হয় না
     var html = '';
-    res.list.forEach(function (x) {
+    res.list.slice(0, limit).forEach(function (x) {
       var sj = SUBJ[x.s];
       html += '<article class="gl-item gl-s-' + x.s + '" data-i="' + x._i + '">' +
         '<div class="gl-r2"><span class="gl-en">' + hl(x.en, res.toks) + '</span><span class="gl-sep">·</span><span class="gl-bn">' + hl(x.bn, res.toks) + '</span>' +
@@ -173,6 +179,7 @@
         '<button type="button" class="gl-cp" title="' + esc(t.copy) + '" aria-label="' + esc(t.copy) + '">📋</button></span></div>' +
         '<p class="gl-def">' + hl(x.d, res.toks) + (x.x ? ' <span class="gl-x">' + hl(x.x, res.toks) + '</span>' : '') + '</p></article>';
     });
+    if (res.list.length > limit) html += '<button type="button" class="gl-more" id="glMore">' + esc(t.more()) + '</button>';
     if (!res.list.length) html += '<div class="gl-empty">' + esc(t.none) + '</div>';
     if (q) {
       var keep = ai.key === norm(q) && ai.html ? ai.html : '';
@@ -180,8 +187,9 @@
         '<button type="button" class="gl-aibtn" id="glAiBtn">' + esc(t.aiBtn(q.length > 28 ? q.slice(0, 28) + '…' : q)) + '</button>' +
         '<div id="glAiOut">' + keep + '</div></div>';
     }
+    var keepTop = more ? box.scrollTop : 0;
     box.innerHTML = html;
-    box.scrollTop = 0;
+    box.scrollTop = keepTop;
   }
   function labels() {
     var t = T();
@@ -191,7 +199,7 @@
     var chips = $('glChips').children;
     for (var i = 0; i < chips.length; i++) {
       var k = chips[i].getAttribute('data-k'), name = k === 'all' ? t.all : SUBJ[k][lang()];
-      chips[i].innerHTML = (k === 'all' ? '' : SUBJ[k].ic + ' ') + esc(name) + ' <b>' + bnNum(counts[k]) + '</b>';
+      chips[i].innerHTML = (k === 'all' ? '' : SUBJ[k].ic + ' ') + esc(name);
       chips[i].classList.toggle('on', state.subj === k);
     }
     setNavLabels();
@@ -229,6 +237,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('open')) close(); });
 
     $('glList').addEventListener('click', function (e) {
+      if (e.target.closest('#glMore')) { limit += 15; render(true); return; }
       if (e.target.closest('#glAiBtn')) { askAI(); return; }
       var chat = e.target.closest('.gl-chat');
       if (chat) { askChat(chat.getAttribute('data-q')); return; }
